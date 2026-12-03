@@ -10,6 +10,38 @@ var SCHEDULE = [
   { time: "~11:00", title: "Majlis bersurai" }
 ];
 
+// Parking & directions, from the venue's own walkthrough videos.
+var ROUTES = [
+  {
+    id: "basement",
+    tab: "Parking Basement",
+    lead: "Masuk ke basement parking Shoppes @ Cappella Embassy. Dari basement, boleh terus naik ke dewan.",
+    video: "assets/panduan/basement.mp4",
+    poster: "assets/panduan/basement-poster.jpg",
+    steps: [
+      { img: "assets/panduan/basement-1.jpg", text: "Masuk ke basement parking." },
+      { img: "assets/panduan/basement-2.jpg", text: "Ikut papan tanda Nakhoda Three Empire (Level 2)." },
+      { img: "assets/panduan/basement-3.jpg", text: "Masuk melalui pintu ini untuk ke lif." },
+      { img: "assets/panduan/basement-4.jpg", text: "Naik lif ke Tingkat 2." },
+      { img: "assets/panduan/basement-5.jpg", text: "Pusing ke kanan, dan anda sudah sampai di The Captain Love Hall." }
+    ]
+  },
+  {
+    id: "terbuka",
+    tab: "Parking Terbuka",
+    lead: "Letak kereta di parking khas wedding hall, atau di kawasan bersebelahan.",
+    video: "assets/panduan/terbuka.mp4",
+    poster: "assets/panduan/terbuka-poster.jpg",
+    steps: [
+      { img: "assets/panduan/terbuka-1.jpg", text: "Parking khas wedding hall &amp; event." },
+      { img: "assets/panduan/terbuka-2.jpg", text: "Atau letak kereta di kawasan bersebelahan." },
+      { img: "assets/panduan/terbuka-3.jpg", text: "Jalan melepasi KK Mart." },
+      { img: "assets/panduan/terbuka-4.jpg", text: "Naik lif atau tangga ke Tingkat 2." },
+      { img: "assets/panduan/terbuka-5.jpg", text: "Pusing ke kanan, dan anda sudah sampai di The Captain Love Hall." }
+    ]
+  }
+];
+
 // Wedding date & time — 5 December 2026, 7:00 PM, Malaysia time (UTC+8).
 var TARGET = new Date("2026-12-05T19:00:00+08:00").getTime();
 
@@ -340,6 +372,91 @@ function initWishes() {
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 }
 
+/* ---- Parking & directions ---------------------------------------------- */
+
+// A swipeable strip with ‹ › arrows and an "n / total" counter.
+function makeStepper(track, prev, next, count) {
+  var cur = 0, timer = null;
+  function total() { return track.children.length; }
+  function sync() {
+    count.textContent = (cur + 1) + " / " + total();
+    prev.disabled = cur === 0;
+    next.disabled = cur >= total() - 1;
+  }
+  function go(n) {
+    cur = Math.max(0, Math.min(n, total() - 1));
+    track.scrollTo({ left: cur * track.clientWidth, behavior: "smooth" });
+    sync();
+  }
+  prev.addEventListener("click", function () { go(cur - 1); });
+  next.addEventListener("click", function () { go(cur + 1); });
+  track.addEventListener("scroll", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (!track.clientWidth) return;
+      var n = Math.round(track.scrollLeft / track.clientWidth);
+      if (n !== cur) { cur = n; sync(); }
+    }, 90);
+  });
+  sync();
+}
+
+function initGuide() {
+  var tabs = document.getElementById("guide-tabs");
+  var panels = document.getElementById("guide-panels");
+
+  ROUTES.forEach(function (r, i) {
+    var tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "guide-tab";
+    tab.id = "tab-" + r.id;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", "panel-" + r.id);
+    tab.textContent = r.tab;
+    tabs.appendChild(tab);
+
+    var steps = r.steps.map(function (st, k) {
+      return '<figure class="step">'
+        + '<div class="step-img"><img src="' + st.img + '" alt="" loading="lazy"></div>'
+        + '<figcaption><div class="step-num">Langkah ' + (k + 1) + '</div>'
+        + '<div class="step-text">' + st.text + '</div></figcaption></figure>';
+    }).join("");
+
+    var panel = document.createElement("div");
+    panel.id = "panel-" + r.id;
+    panel.className = "guide-panel";
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tab.id);
+    panel.innerHTML = '<p class="guide-lead">' + r.lead + '</p>'
+      + '<div class="steps">' + steps + '</div>'
+      + '<div class="steps-nav">'
+      + '<button type="button" class="wishes-arrow" aria-label="Langkah sebelumnya">&lsaquo;</button>'
+      + '<div class="wishes-count" aria-live="polite"></div>'
+      + '<button type="button" class="wishes-arrow" aria-label="Langkah seterusnya">&rsaquo;</button>'
+      + '</div>'
+      + '<details class="guide-video"><summary>&#9654; Tonton video panduan</summary>'
+      + '<video controls playsinline preload="none" poster="' + r.poster + '" src="' + r.video + '"></video>'
+      + '</details>';
+    panels.appendChild(panel);
+
+    var btns = panel.querySelectorAll(".steps-nav button");
+    makeStepper(panel.querySelector(".steps"), btns[0], btns[1], panel.querySelector(".steps-nav .wishes-count"));
+
+    tab.addEventListener("click", function () { selectRoute(i); });
+  });
+
+  function selectRoute(n) {
+    ROUTES.forEach(function (r, i) {
+      var on = i === n;
+      document.getElementById("tab-" + r.id).setAttribute("aria-selected", String(on));
+      var panel = document.getElementById("panel-" + r.id);
+      panel.classList.toggle("hidden", !on);
+      if (!on) panel.querySelectorAll("video").forEach(function (v) { v.pause(); });
+    });
+  }
+  selectRoute(0);
+}
+
 // Scroll-reveal
 var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (reduce) {
@@ -354,6 +471,7 @@ if (reduce) {
 }
 
 renderSchedule();
+initGuide();
 tick();
 setInterval(tick, 1000);
 initWishes();
