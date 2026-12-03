@@ -444,6 +444,62 @@ function initGuide() {
   tabs.classList.toggle("hidden", ROUTES.length < 2);
 }
 
+/* ---- Background music --------------------------------------------------- */
+
+function initMusic() {
+  var audio = document.getElementById("bg-music");
+  var btn = document.getElementById("music-btn");
+  var TARGET_VOL = 0.5;
+  var userMuted = false;      // guest switched it off — don't auto-start again
+  var wasPlaying = false;     // for resuming after the tab comes back
+
+  function setState(on) { btn.setAttribute("aria-pressed", String(on)); }
+
+  function fadeIn() {
+    audio.volume = 0;
+    var step = setInterval(function () {
+      audio.volume = Math.min(TARGET_VOL, audio.volume + 0.05);
+      if (audio.volume >= TARGET_VOL) clearInterval(step);
+    }, 120);
+  }
+
+  // The button always mirrors what the audio is actually doing.
+  audio.addEventListener("play", function () { setState(true); });
+  audio.addEventListener("pause", function () { setState(false); });
+
+  function play() {
+    fadeIn();
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { setState(false); });
+  }
+  function pause() { audio.pause(); }
+
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (audio.paused) { userMuted = false; play(); }
+    else { userMuted = true; pause(); }
+  });
+
+  // Phones only allow sound after the guest interacts, so start on the first touch.
+  function firstTouch(e) {
+    if (e && btn.contains(e.target)) return;   // the button's own click handles that tap
+    ["pointerdown", "touchend", "keydown"].forEach(function (ev) { document.removeEventListener(ev, firstTouch, true); });
+    if (!userMuted && audio.paused) play();
+  }
+  ["pointerdown", "touchend", "keydown"].forEach(function (ev) { document.addEventListener(ev, firstTouch, true); });
+
+  // Quiet when the guest leaves the tab; pick up again when they return.
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { wasPlaying = !audio.paused; if (wasPlaying) audio.pause(); }
+    else if (wasPlaying && !userMuted) { audio.play().catch(function () {}); }
+  });
+
+  // Don't talk over the directions video.
+  document.querySelectorAll(".guide-video video").forEach(function (v) {
+    v.addEventListener("play", function () { if (!audio.paused) pause(); });
+  });
+}
+
 // Scroll-reveal
 var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (reduce) {
@@ -459,6 +515,7 @@ if (reduce) {
 
 renderSchedule();
 initGuide();
+initMusic();
 tick();
 setInterval(tick, 1000);
 initWishes();

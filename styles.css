@@ -191,3 +191,12 @@ section { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
+
+/* Background music toggle — sits at the card's bottom-right on any screen width */
+.music-btn { position: fixed; z-index: 50; bottom: 18px; right: max(16px, calc(50vw - 235px + 16px)); width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-warm); background: rgba(251, 249, 243, .92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: var(--navy); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(35, 55, 92, .14); transition: background .25s, color .25s; }
+.music-btn[aria-pressed="true"] { background: var(--navy); color: #f6f8fc; border-color: var(--navy); }
+.music-btn .icon-on { display: none; }
+.music-btn[aria-pressed="true"] .icon-on { display: block; animation: music-pulse 2.4s ease-in-out infinite; }
+.music-btn[aria-pressed="true"] .icon-off { display: none; }
+@keyframes music-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .music-btn[aria-pressed="true"] .icon-on { animation: none; } }
