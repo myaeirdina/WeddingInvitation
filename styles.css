@@ -125,6 +125,17 @@ section { position: relative; }
 .guide-video summary::-webkit-details-marker { display: none; }
 .guide-video video { display: block; width: 100%; margin-top: 14px; background: #000; border: 1px solid var(--line-warm); }
 
+/* Contacts */
+.contact { padding: 40px 34px 6px; text-align: center; }
+.contact-title { font-family: 'Pinyon Script', cursive; font-size: 36px; color: var(--navy); margin: 6px 0 20px; }
+.contact-list { display: flex; flex-direction: column; gap: 14px; }
+.contact-card { border: 1px solid var(--line-warm); background: var(--panel-blue); padding: 22px 20px 20px; }
+.contact-name { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--navy-deep); line-height: 1.2; }
+.contact-role { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--label); margin-top: 6px; }
+.contact-num { font-size: 14px; letter-spacing: .06em; color: #5a6a85; margin-top: 10px; }
+.contact-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.contact-actions .btn-solid, .contact-actions .btn-outline { padding: 11px 6px; font-size: 16px; }
+
 .rsvp { padding: 46px 34px 38px; }
 .rsvp-head { text-align: center; margin-bottom: 26px; }
 .rsvp-title { font-family: 'Pinyon Script', cursive; font-size: 36px; color: var(--navy); margin: 6px 0 10px; }

@@ -4,9 +4,8 @@
 // Rows without a time follow on from the previous item (s/s).
 var SCHEDULE = [
   { time: "7:00", title: "Ketibaan tetamu" },
-  { time: "~8:00", title: "Perarakan pengantin" },
-  { time: "~8:30", title: "Bacaan doa" },
-  { time: "~9:30", title: "Sesi bergambar" },
+  { time: "~8:00", title: "Perarakan pengantin & bacaan doa" },
+  { time: "~8:30", title: "Jamuan makan & sesi bergambar" },
   { time: "~11:00", title: "Majlis bersurai" }
 ];
 
