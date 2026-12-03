@@ -24,20 +24,6 @@ var ROUTES = [
       { img: "assets/panduan/basement-4.jpg", text: "Naik lif ke Tingkat 2." },
       { img: "assets/panduan/basement-5.jpg", text: "Pusing ke kanan, dan anda sudah sampai di The Captain Love Hall." }
     ]
-  },
-  {
-    id: "terbuka",
-    tab: "Parking Terbuka",
-    lead: "Letak kereta di parking khas wedding hall, atau di kawasan bersebelahan.",
-    video: "assets/panduan/terbuka.mp4",
-    poster: "assets/panduan/terbuka-poster.jpg",
-    steps: [
-      { img: "assets/panduan/terbuka-1.jpg", text: "Parking khas wedding hall &amp; event." },
-      { img: "assets/panduan/terbuka-2.jpg", text: "Atau letak kereta di kawasan bersebelahan." },
-      { img: "assets/panduan/terbuka-3.jpg", text: "Jalan melepasi KK Mart." },
-      { img: "assets/panduan/terbuka-4.jpg", text: "Naik lif atau tangga ke Tingkat 2." },
-      { img: "assets/panduan/terbuka-5.jpg", text: "Pusing ke kanan, dan anda sudah sampai di The Captain Love Hall." }
-    ]
   }
 ];
 
@@ -454,6 +440,8 @@ function initGuide() {
     });
   }
   selectRoute(0);
+  // With only one route there's nothing to choose between.
+  tabs.classList.toggle("hidden", ROUTES.length < 2);
 }
 
 // Scroll-reveal
